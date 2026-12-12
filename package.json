@@ -1,0 +1,30 @@
+{
+  "name": "932404.prikul.aleksandr.lab8",
+  "version": "1.0.0",
+  "description": "Персональный список фильмов для просмотра (watchlist)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sugary76/932404.prikul.aleksandr.lab8.git"
+  },
+  "keywords": [
+    "movies",
+    "watchlist",
+    "crud"
+  ],
+  "author": "Прикуль Александр",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Sugary76/932404.prikul.aleksandr.lab8/issues"
+  },
+  "homepage": "https://github.com/Sugary76/932404.prikul.aleksandr.lab8#readme",
+  "dependencies": {
+    "express": "^5.3.0",
+    "sqlite3": "^6.0.1"
+  }
+}

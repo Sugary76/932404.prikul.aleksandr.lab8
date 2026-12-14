@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Персональный список фильмов и сериалов для просмотра: добавление, фильтры, поиск, статусы.">
+  <meta name="theme-color" content="#0b0e14">
+  <title>Мой watchlist: список фильмов для просмотра</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-text">
+        <h1>Мой watchlist</h1>
+        <p>личная полка фильмов и сериалов</p>
+      </div>
+      <div class="header-actions">
+        <span class="net-badge" id="net-status" hidden>Офлайн: только просмотр</span>
+        <button type="button" class="btn btn-ghost" id="seed-btn">Добавить примеры</button>
+        <button type="button" class="btn btn-primary" id="add-movie-btn">Добавить фильм</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <section class="controls" aria-label="Поиск и фильтры">
+      <div class="controls-row">
+        <div class="field field-search">
+          <label class="field-label" for="search-input">Поиск по названию</label>
+          <input type="search" id="search-input" placeholder="Фильм или сериал" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="field-label" for="genre-filter">Жанр</label>
+          <select id="genre-filter">
+            <option value="">Все жанры</option>
+          </select>
+        </div>
+        <p class="sort-hint" title="Сортировка фиксированная: сначала новые по году">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M12 4v14m0 0l-6-6m6 6l6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Сначала новые
+        </p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Статус просмотра">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-status="">
+          Все <span class="tab-count" data-count="">0</span>
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-status="want_to_watch">
+          Хочу посмотреть <span class="tab-count" data-count="want_to_watch">0</span>
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-status="watching">
+          Смотрю <span class="tab-count" data-count="watching">0</span>
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-status="watched">
+          Просмотрено <span class="tab-count" data-count="watched">0</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="board" aria-label="Список фильмов">
+      <p class="results-count" id="results-count" role="status">Загрузка</p>
+
+      <ul class="movie-grid" id="movie-list"></ul>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <svg class="empty-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M10 18h44v12a5 5 0 0 0 0 10v12H10V40a5 5 0 0 0 0-10z" fill="none" stroke="currentColor" stroke-width="3"/>
+          <path d="M32 24v5m0 7v5m0 7v5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <h2 id="empty-title">Полка пока пуста</h2>
+        <p id="empty-text">Добавьте фильм или сериал, который давно собирались посмотреть, он появится на этой полке.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-primary" data-action="add">Добавить фильм</button>
+          <button type="button" class="btn btn-ghost" data-action="seed">Загрузить примеры</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Лабораторная работа №8, Web-технологии, вариант 5, Прикуль Александр, группа 932404</p>
+  </footer>
+
+  <template id="movie-card-template">
+    <li class="movie-card">
+      <article>
+        <header class="card-head">
+          <h3 class="card-title" data-field="title"></h3>
+          <span class="card-year" data-field="year"></span>
+        </header>
+        <p class="card-genre" data-field="genre"></p>
+        <p class="card-status" data-field="status"></p>
+        <footer class="card-actions">
+          <button type="button" class="btn btn-small" data-action="edit">Изменить</button>
+          <button type="button" class="btn btn-small btn-danger" data-action="delete">Удалить</button>
+        </footer>
+      </article>
+    </li>
+  </template>
+
+  <dialog id="movie-modal" aria-labelledby="modal-title">
+    <form id="movie-form">
+      <header class="modal-head">
+        <h2 id="modal-title">Добавить фильм</h2>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Закрыть окно">&times;</button>
+      </header>
+
+      <input type="hidden" id="field-id" name="id">
+
+      <div class="field">
+        <label for="field-title">Название</label>
+        <input id="field-title" name="title" type="text" required maxlength="200" placeholder="Фильм или сериал">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="field-year">Год</label>
+          <input id="field-year" name="year" type="number" required min="1888" max="2100" step="1">
+        </div>
+        <div class="field">
+          <label for="field-genre">Жанр</label>
+          <select id="field-genre" name="genre" required>
+            <option value="" disabled selected>Выберите жанр</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="field-status">Статус</label>
+        <select id="field-status" name="status" required>
+          <option value="want_to_watch">Хочу посмотреть</option>
+          <option value="watching">Смотрю</option>
+          <option value="watched">Просмотрено</option>
+        </select>
+      </div>
+
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+
+      <footer class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="modal-cancel">Отмена</button>
+        <button type="submit" class="btn btn-primary" id="modal-save">Сохранить</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-modal" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Удалить фильм?</h2>
+    <p id="confirm-text"></p>
+    <footer class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="confirm-no">Отмена</button>
+      <button type="button" class="btn btn-danger" id="confirm-yes">Удалить</button>
+    </footer>
+  </dialog>
+
+  <div class="toasts" id="toast-region" aria-live="polite"></div>
+
+  <noscript><p class="noscript">Для работы приложения нужен включённый JavaScript.</p></noscript>
+
+</body>
+</html>

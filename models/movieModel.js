@@ -47,10 +47,6 @@ async function findAll({ status, genre, search } = {}) {
     conditions.push('genre = ?');
     params.push(genre);
   }
-  if (search) {
-    conditions.push('LOWER(title) LIKE ?');
-    params.push(`%${search.toLowerCase()}%`);
-  }
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const sql = `
@@ -59,11 +55,13 @@ async function findAll({ status, genre, search } = {}) {
     ${where}
     ORDER BY year DESC, id DESC
   `;
+  const rows = await all(sql, params);
 
-  return all(sql, params);
+  if (!search) return rows;
+  const needle = search.toLowerCase();
+  return rows.filter((row) => row.title.toLowerCase().includes(needle));
 }
 
-// Один фильм по id (undefined, если не найден)
 function findById(id) {
   return get(
     'SELECT id, title, year, genre, status FROM movies WHERE id = ?',
@@ -71,7 +69,6 @@ function findById(id) {
   );
 }
 
-// Создание: возвращаем созданную запись целиком
 async function create({ title, year, genre, status }) {
   const result = await run(
     'INSERT INTO movies (title, year, genre, status) VALUES (?, ?, ?, ?)',
@@ -80,7 +77,6 @@ async function create({ title, year, genre, status }) {
   return findById(result.lastID);
 }
 
-// Полное обновление: null, если фильма с таким id нет
 async function update(id, { title, year, genre, status }) {
   const result = await run(
     'UPDATE movies SET title = ?, year = ?, genre = ?, status = ? WHERE id = ?',
@@ -90,13 +86,11 @@ async function update(id, { title, year, genre, status }) {
   return findById(id);
 }
 
-// Удаление: true, если строка реально удалена
 async function remove(id) {
   const result = await run('DELETE FROM movies WHERE id = ?', [id]);
   return result.changes > 0;
 }
 
-//Тестовые данные
 const EXAMPLES = [
   { title: 'Побег из Шоушенка', year: 1994, genre: 'Драма', status: 'watched' },
   { title: 'Матрица', year: 1999, genre: 'Фантастика', status: 'watched' },
@@ -113,13 +107,22 @@ const EXAMPLES = [
 ];
 
 async function seed() {
+  const existing = await all('SELECT title, year FROM movies');
+  const keys = new Set(existing.map((m) => `${m.title}\u0000${m.year}`));
+  let added = 0;
+
   for (const movie of EXAMPLES) {
+    const key = `${movie.title}\u0000${movie.year}`;
+    if (keys.has(key)) continue;
     await run(
       'INSERT INTO movies (title, year, genre, status) VALUES (?, ?, ?, ?)',
       [movie.title, movie.year, movie.genre, movie.status]
     );
+    keys.add(key);
+    added += 1;
   }
-  return findAll();
+
+  return { added, movies: await findAll() };
 }
 
 module.exports = { findAll, findById, create, update, remove, seed, GENRES, STATUSES };

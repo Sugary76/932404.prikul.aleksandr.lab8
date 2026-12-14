@@ -5,7 +5,6 @@ const {
 
 const router = express.Router();
 
-//Вспомогательные функции
 function normalizeMovie({ title, year, genre, status }) {
   return {
     title: String(title).trim(),
@@ -43,8 +42,6 @@ function badRequest(res, message) {
   return res.status(400).json({ error: message });
 }
 
-//Маршруты
-//справочники для фильтров интерфейса
 router.get('/genres', (req, res) => {
   res.json(GENRES);
 });
@@ -53,7 +50,7 @@ router.get('/statuses', (req, res) => {
   res.json(STATUSES);
 });
 
-//список фильмов с фильтрами
+// Список фильмов с фильтрами: /api/movies?status=&genre=&q=
 router.get('/movies', async (req, res) => {
   const { status, genre, q } = req.query;
 
@@ -72,13 +69,13 @@ router.get('/movies', async (req, res) => {
   res.json(movies);
 });
 
-//кнопка Добавить примеры
+// Кнопка «Добавить примеры»: идемпотентно, без дублей
 router.post('/movies/seed', async (req, res) => {
-  const movies = await seed();
-  res.status(201).json(movies);
+  const result = await seed();
+  res.status(201).json(result);
 });
 
-//один фильм по id
+// Один фильм по id
 router.get('/movies/:id', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return badRequest(res, 'id должен быть целым числом');
@@ -89,7 +86,7 @@ router.get('/movies/:id', async (req, res) => {
   res.json(movie);
 });
 
-//создание фильма
+// Создание фильма
 router.post('/movies', async (req, res) => {
   const movie = normalizeMovie(req.body ?? {});
   const errors = validateMovie(movie);
@@ -99,7 +96,7 @@ router.post('/movies', async (req, res) => {
   res.status(201).json(created);
 });
 
-//обновление фильма
+// Полное обновление фильма
 router.put('/movies/:id', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return badRequest(res, 'id должен быть целым числом');
@@ -114,7 +111,7 @@ router.put('/movies/:id', async (req, res) => {
   res.json(updated);
 });
 
-//удаление фильма
+// Удаление фильма
 router.delete('/movies/:id', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return badRequest(res, 'id должен быть целым числом');

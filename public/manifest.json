@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Мой watchlist — список фильмов для просмотра",
+  "short_name": "Watchlist",
+  "description": "Персональный список фильмов и сериалов: статусы, фильтры, поиск.",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "categories": ["entertainment", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

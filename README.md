@@ -91,3 +91,13 @@ CHECK дублирует серверную валидацию на уровне
 - адаптивная вёрстка, модальные окна и табы;
 - доступность: `label` у полей, `aria`-атрибуты табов, `aria-live` у тостов и счётчика, видимые фокус-кольца, `prefers-reduced-motion`;
 - производительность и надёжность: параметризованные запросы, debounce поиска, рендер через `<template>` и `DocumentFragment`, вставка текста только через `textContent`.
+
+## Примеры
+Общий интерфейс:
+<img width="1661" height="684" alt="image" src="https://github.com/user-attachments/assets/09446860-8ec9-4e8f-825f-9af861ae26e9" />
+
+Фильтрация по статусу просмотра:
+<img width="1635" height="866" alt="image" src="https://github.com/user-attachments/assets/ab27de6c-5ba1-484e-852b-6a83801b4c12" />
+
+Поиск:
+<img width="1679" height="729" alt="image" src="https://github.com/user-attachments/assets/a5c1b41e-44fb-40e3-b0f0-65fa6c730e36" />
